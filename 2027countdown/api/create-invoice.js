@@ -14,7 +14,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
-  // Calculate package total with differentiated rates
   const packageTotal = (parseInt(adults) * 1250) + (parseInt(kids5) * 250) + (parseInt(kids12) * 625) + (parseInt(pwdSenior) * 1000);
   let amount = packageTotal;
   let roomDesc = '';
@@ -28,7 +27,7 @@ export default async function handler(req, res) {
     const roomTotal = rate * numRooms;
     amount += roomTotal;
     const roomName = roomType === 'twin' ? 'Twin Deluxe' : roomType === 'king' ? 'King Deluxe' : 'Junior Suite';
-    roomDesc = ` + ${numRooms}× ${roomName}`;
+    roomDesc = ` + ${numRooms}\u00d7 ${roomName}`;
     roomMeta = { roomType: roomName, numRooms, roomTotal };
   }
 
@@ -44,10 +43,10 @@ export default async function handler(req, res) {
     amount: amount,
     currency: 'PHP',
     payer_email: email,
-    description: `Kabesera 2027 NYE Countdown — ${totalGuests} guest(s)${roomDesc}`,
+    description: `Kabesera 2027 NYE Countdown \u2014 ${totalGuests} guest(s)${roomDesc}`,
     invoice_duration: 86400,
-    success_redirect_url: 'https://2027countdown.kabeseracafe.com/success',
-    failure_redirect_url: 'https://2027countdown.kabeseracafe.com/failed',
+    success_redirect_url: 'https://2027countdown.kabeseracafe.com/success.html',
+    failure_redirect_url: 'https://2027countdown.kabeseracafe.com/failed.html',
     customer: {
       given_names: name,
       email: email,
