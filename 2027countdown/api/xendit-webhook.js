@@ -9,15 +9,22 @@ export default async function handler(req, res) {
   try {
     const event = req.body;
 
-    // Only process paid invoices
+    // Process paid invoices
     if (event.status === 'PAID' || event.event === 'invoice.paid') {
       const externalId = event.external_id || event.id || '';
       const amount = event.amount || 0;
       const email = event.payer_email || event.customer?.email || '';
-      const name = event.customer?.given_names || '';
+      
+      // Robust name capture
+      let name = event.customer?.given_names || event.customer?.name || '';
+      if (!name && email) {
+        name = email.split('@')[0];
+      }
+      if (!name) name = 'Guest';
+
       const mobile = event.customer?.mobile_number || '';
 
-      // Parse guest counts from description if available
+      // Parse guest counts from description
       let adults = 0, kids5 = 0, kids12 = 0, pwdSenior = 0;
       const desc = event.description || '';
       const adultMatch = desc.match(/(\d+)\s*adult/);
@@ -45,6 +52,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ received: true });
   } catch (err) {
-    return res.status(200).json({ received: true }); // always return 200 to Xendit
+    console.error(err);
+    return res.status(200).json({ received: true });
   }
 }
